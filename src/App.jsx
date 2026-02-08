@@ -46,61 +46,33 @@ function App() {
     }
   };
 
-
-  const fetchByLocation = () => {
-
-    if (!navigator.geolocation) {
-      setError("Geolocation not supported");
-      return;
-    }
+    const fetchByIP = async () => {
 
     setLoading(true);
     setError("");
     setData(null);
 
-    navigator.geolocation.getCurrentPosition(
+    try {
 
-      async (position) => {
+      const response = await fetch(`${BASE_URL}/aqi`);
 
-        try {
+      if (!response.ok) {
+        throw new Error();
+    }
 
-          const lat = position.coords.latitude;
-          const lon = position.coords.longitude;
+    const result = await response.json();
+    setData(result);
 
-          const response = await fetch(
-            `${BASE_URL}/aqi?lat=${lat}&lon=${lon}`
-          );
-
-          const result = await response.json();
-          setData(result);
-
-        } catch {
-          setError("Failed to fetch AQI data");
-        } finally {
-          setLoading(false);
-        }
-      },
-
-      async () => {
-
-        try {
-
-          const response = await fetch(`${BASE_URL}/aqi`);
-          const result = await response.json();
-          setData(result);
-
-        } catch {
-          setError("Failed to fetch AQI data");
-        } finally {
-          setLoading(false);
-        }
-      }
-    );
-  };
+  } catch {
+      setError("Failed to detect location");
+  } finally {
+    setLoading(false);
+  }
+};
 
 
   useEffect(() => {
-    fetchByLocation();
+    fetchByIP();
   }, []);
 
 
@@ -142,7 +114,7 @@ function App() {
 
         {/* LOCATION BUTTON */}
         <button
-          onClick={fetchByLocation}
+          onClick={fetchByIP}
           style={{
             padding: "12px 26px",
             borderRadius: "10px",
@@ -154,7 +126,7 @@ function App() {
             fontSize: "15px"
           }}
         >
-          Use My Location
+          Detect My AQI
         </button>
 
 
